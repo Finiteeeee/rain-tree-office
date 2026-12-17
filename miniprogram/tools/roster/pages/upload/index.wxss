@@ -1,0 +1,29 @@
+.no-margin { margin: 0; }
+.file-help { color: var(--muted); font-size: 26rpx; margin-top: 24rpx; line-height: 1.7; }
+.file-row { display: flex; align-items: center; gap: 16rpx; background: var(--subtle); padding: 24rpx 16rpx; border-radius: var(--radius-control); margin-top: 20rpx; }
+.file-details { flex: 1; min-width: 0; }
+.file-name { font-size: 28rpx; overflow-wrap: anywhere; word-break: break-all; }
+.remove { flex-shrink: 0; background: transparent; color: var(--muted); font-size: 26rpx; padding: 16rpx; line-height: 1.6; margin: 0; min-height: 88rpx; }
+.remove::after { border: 0; }
+.summary { color: var(--muted); margin: 24rpx 0; font-size: 26rpx; }
+.select-action { margin-top: 24rpx; }
+.action { margin-top: 24rpx; }
+.field-label { font-size: 28rpx; margin: 28rpx 0 12rpx; }
+.field { width: 100%; min-height: 96rpx; padding: 20rpx 24rpx; background: var(--subtle); border: 1rpx solid var(--line); border-radius: var(--radius-control); font-size: 28rpx; color: var(--ink); overflow-wrap: anywhere; }
+.message { padding: 24rpx; background: var(--info-bg); color: var(--info); border-radius: var(--radius-control); }
+.task-row, .sheet-row { padding: 24rpx 0; border-bottom: 1rpx solid var(--line); }
+.sheet-row { display: flex; gap: 16rpx; align-items: flex-start; }
+.sheet-choice { flex-shrink: 0; font-size: 26rpx; color: var(--ink); background: var(--subtle); padding: 16rpx; min-height: 88rpx; margin: 0; }
+.sheet-name { flex: 1; min-width: 0; font-size: 28rpx; text-align: left; color: var(--ink); padding: 16rpx 0; background: transparent; line-height: 1.6; overflow-wrap: anywhere; }
+.sheet-choice::after, .sheet-name::after { border: 0; }
+.current-label { color: var(--info); font-size: 26rpx; }
+.team-caption { margin-top: 24rpx; color: var(--muted); font-size: 26rpx; }
+.filters { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.filter { flex: 1; min-width: 128rpx; min-height: 88rpx; margin: 0; padding: 16rpx 12rpx; background: var(--surface); color: var(--ink); font-size: 26rpx; line-height: 1.7; border-radius: var(--radius-control); }
+.filter::after { border: 1rpx solid var(--line); }
+.filter-active { background: var(--ink); color: var(--surface); }
+.result-name { min-width: 0; overflow-wrap: anywhere; }
+.document-number { margin-top: 12rpx; font-size: 30rpx; overflow-wrap: anywhere; word-break: break-all; }
+.source-row { margin-top: 20rpx; padding: 20rpx 0; border-top: 1rpx solid var(--line); font-size: 28rpx; }
+.source-file { font-size: 26rpx; overflow-wrap: anywhere; word-break: break-all; }
+.review-note, .mapping-alert { margin-top: 20rpx; padding: 20rpx; color: var(--warning); background: var(--warning-bg); border-radius: var(--radius-control); font-size: 26rpx; overflow-wrap: anywhere; }

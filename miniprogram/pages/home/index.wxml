@@ -1,0 +1,14 @@
+<view class="page">
+  <view class="title">雨树办公助手</view>
+  <view class="subtitle">上传名单，快速找到重复人员。</view>
+  <view wx:for="{{tools}}" wx:key="id" class="tool-wrap stack">
+    <ui-card>
+      <view class="section-title">{{item.name}}</view>
+      <view class="body-copy intro">一次选择一份或多份表格，自动核对本批名单和团队历史，标出重复位置。</view>
+      <view class="file-types">XLSX / XLS / CSV · 多文件 · 多工作表</view>
+      <ui-button label="上传名单查重" data-id="{{item.id}}" bind:press="openTool" />
+    </ui-card>
+  </view>
+  <view class="stack"><ui-button label="团队与同事" variant="secondary" bind:press="openConnection" /></view>
+  <view class="notice">首次使用连接团队，之后沿用。邀请同事加入同一团队，即可共享历史名单和客户档案。</view>
+</view>

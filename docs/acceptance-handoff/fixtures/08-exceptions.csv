@@ -1,0 +1,7 @@
+﻿"姓名","证件号码","证件类型","出生日期"
+"验收非台湾格式","123456789","national_id:TW",""
+"验收检查码错误","A123456788","national_id:TW",""
+"验收没有号码","","national_id:TW",""
+"验收只有护照","TEST-PASSPORT-NEW","passport:TW",""
+"验收无效生日","TEST-DATE","national_id:GB","1980.02.30"
+"验收未知类型","TEST-UNKNOWN","UNKNOWN-TYPE",""

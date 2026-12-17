@@ -1,0 +1,1 @@
+.card { background: var(--surface); border: 1rpx solid var(--line); border-radius: var(--radius-card); padding: 32rpx; }

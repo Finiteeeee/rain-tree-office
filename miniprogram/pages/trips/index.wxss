@@ -1,0 +1,6 @@
+.field-label { display: block; font-size: 28rpx; margin: 28rpx 0 12rpx; }
+.field { width: 100%; min-height: 96rpx; padding: 20rpx 24rpx; background: var(--subtle); border: 1rpx solid var(--line); border-radius: var(--radius-control); font-size: 30rpx; color: var(--ink); }
+.trip-row { padding: 24rpx 0; border-bottom: 1rpx solid var(--line); }
+.trip-name { font-size: 32rpx; font-weight: 600; overflow-wrap: anywhere; }
+.action { margin-top: 20rpx; }
+.sheet-choice{display:flex;align-items:center;min-height:88rpx;gap:16rpx;font-size:28rpx;overflow-wrap:anywhere;}

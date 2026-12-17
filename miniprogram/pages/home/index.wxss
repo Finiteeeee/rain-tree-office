@@ -1,0 +1,4 @@
+.team-title { margin: 0; font-size: 32rpx; }
+.intro { margin: 24rpx 0 28rpx; color: var(--muted); }
+.file-types { color: var(--muted); font-size: 24rpx; margin-bottom: 28rpx; }
+.tool-wrap { margin-top: 20rpx; }

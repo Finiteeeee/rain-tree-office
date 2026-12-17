@@ -1,0 +1,2 @@
+.action { margin-top: 24rpx; }
+.file-name { overflow-wrap: anywhere; }

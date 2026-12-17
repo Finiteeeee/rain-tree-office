@@ -1,0 +1,12 @@
+.field-label { display: block; font-size: 28rpx; margin: 28rpx 0 12rpx; }
+.field { width: 100%; min-height: 96rpx; padding: 20rpx 24rpx; background: var(--subtle); border: 1rpx solid var(--line); border-radius: var(--radius-control); font-size: 30rpx; color: var(--ink); }
+.field-help { margin-top: 12rpx; overflow-wrap: anywhere; }
+.notes { height: 180rpx; }
+.customer-row { padding: 24rpx 0; border-bottom: 1rpx solid var(--line); }
+.customer-name { font-size: 32rpx; font-weight: 600; margin-bottom: 16rpx; overflow-wrap: anywhere; }
+.document-row { padding-top: 24rpx; }
+.document-number { display: block; overflow-wrap: anywhere; }
+.action { margin-top: 20rpx; }
+.customer-search { display: flex; flex-direction: column; gap: 20rpx; margin-top: 32rpx; margin-bottom: 16rpx; }
+.customer-search .action { margin-top: 0; }
+.document-actions { display: flex; flex-direction: column; gap: 16rpx; margin-top: 20rpx; }

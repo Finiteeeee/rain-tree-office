@@ -1,0 +1,1 @@
+<view class="empty"><view class="heading">{{title}}</view><view class="description">{{description}}</view></view>

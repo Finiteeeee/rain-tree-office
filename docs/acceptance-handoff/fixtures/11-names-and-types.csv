@@ -1,0 +1,5 @@
+﻿"姓名","证件号码","证件类型"
+"验收同名","TEST-A","national_id:GB"
+"验收同名","TEST-B","national_id:GB"
+"验收同号身份证","SAME-NUMBER","national_id:GB"
+"验收同号护照","SAME-NUMBER","passport:GB"

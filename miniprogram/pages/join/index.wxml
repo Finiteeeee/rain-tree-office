@@ -1,0 +1,20 @@
+<view class="page">
+  <view class="title">加入团队</view>
+  <view class="subtitle">确认加入后，与团队成员共用客户资料。</view>
+  <view class="stack"><ui-card>
+    <view class="section-title">{{info ? info.teamName : '团队邀请'}}</view>
+    <view wx:if="{{!signedIn}}" class="body-copy">先使用微信登录，核验邀请后再确认加入。登录不会自动加入团队。</view>
+    <view wx:if="{{!signedIn}}" class="stack"><ui-button label="微信登录并查看邀请" loading="{{busy}}" disabled="{{!inviteToken}}" bind:press="login" /></view>
+    <view wx:if="{{info && !joined}}">
+      <view class="body-copy">加入后成为普通成员，可新增客户、查看完整证件和管理团期，相关操作会记录日志。</view>
+      <label class="field-label" for="join-name">你在团队中的称呼</label>
+      <input id="join-name" class="field" value="{{displayName}}" bindinput="changeName" maxlength="40" disabled="{{busy}}" placeholder="填写方便成员识别的称呼" />
+      <view class="stack"><ui-button label="确认加入团队" loading="{{busy}}" bind:press="join" /></view>
+    </view>
+    <view wx:if="{{joined}}" class="body-copy">你已是该团队的有效成员。</view>
+    <view wx:if="{{joined}}" class="stack"><ui-button label="进入团队" bind:press="enterTeam" /></view>
+    <view wx:if="{{signedIn && !info && !joined}}" class="stack"><ui-button label="重新核验邀请" variant="secondary" loading="{{busy}}" bind:press="retry" /></view>
+    <view wx:if="{{message}}" class="notice" role="status">{{message}}</view>
+  </ui-card></view>
+  <view class="notice">邀请可能因过期、撤销或次数用完而失效。使用体验版前，需由小程序管理员在微信公众平台添加你的微信为体验成员。</view>
+</view>

@@ -1,0 +1,3 @@
+.empty { padding: 40rpx 16rpx; text-align: center; }
+.heading { font-size: 30rpx; font-weight: 600; margin-bottom: 12rpx; }
+.description { font-size: 26rpx; color: var(--muted); line-height: 1.7; }

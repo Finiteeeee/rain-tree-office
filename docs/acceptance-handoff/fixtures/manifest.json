@@ -1,0 +1,101 @@
+{
+  "syntheticOnly": true,
+  "source": "test-data.json; no production exports",
+  "files": [
+    {
+      "file": "01-round1-a.xlsx",
+      "bytes": 3782,
+      "sha256": "c18d92cd16dfd2f82d5e85b7077f8edb9f0a4b13dce3171bc35cf56fa3500c4a"
+    },
+    {
+      "file": "02-round1-b.xlsx",
+      "bytes": 3782,
+      "sha256": "db5b31518cc19f14d60194e2889c1562f656adc1eee949a05f00a1bab185be55"
+    },
+    {
+      "file": "03-round2-a.csv",
+      "bytes": 114,
+      "sha256": "20a73026af398c7ea8b17c3ed3a655d6e424301bdbcb12da674802d1e7a4ff5e"
+    },
+    {
+      "file": "04-round2-b.csv",
+      "bytes": 63,
+      "sha256": "2c6950d3f83c91c30ecc074a647b6fb3bab5a012bbccd34828e4b95f5142d0f0"
+    },
+    {
+      "file": "05-multi-sheet.xlsx",
+      "bytes": 4878,
+      "sha256": "e93d09786a9788894fafd8c66479a843f9e080b7e356b3c80631b0caaf96010a"
+    },
+    {
+      "file": "06-manual-mapping.xlsx",
+      "bytes": 3682,
+      "sha256": "21c30e41b599ed25cc8a3d6d211ea702f9dc3629cb54ad881cda4889ee8c20a3"
+    },
+    {
+      "file": "07-conflicts.xlsx",
+      "bytes": 3909,
+      "sha256": "4ecfdb005b36ab249c254183b65402996bfcabad00f3ae0425442fe724c0bd07"
+    },
+    {
+      "file": "08-exceptions.csv",
+      "bytes": 396,
+      "sha256": "67bc1ef73a428b70259f4297dca501e74c93e21e003943a8a85412e537c92f60"
+    },
+    {
+      "file": "09-unsafe-cells.xlsx",
+      "bytes": 3840,
+      "sha256": "d568a0583e2f945f37824374788d14b3a6cd2cb36b58c56733ff994cec36bcfd"
+    },
+    {
+      "file": "10-old-documents.xlsx",
+      "bytes": 3748,
+      "sha256": "8d421e506f8af7c9cc45ccd107fdc3fcc5d223239fb5d9fb9ae8b803b2277067"
+    },
+    {
+      "file": "11-names-and-types.csv",
+      "bytes": 233,
+      "sha256": "9e95e3f6a87137db327a2a59b1957159608c222a6492f2f39455cf7461c67418"
+    },
+    {
+      "file": "12-footer-repeat-header.csv",
+      "bytes": 144,
+      "sha256": "de3b653904647632854abbfc7a3a94d5a92be2311a35239ccc22220efded3c63"
+    },
+    {
+      "file": "13-legacy-biff8.xls",
+      "bytes": 4096,
+      "sha256": "dd9b801c3db2a6adeade5c47ab1e2dda90d79c3b164984f70bb46f7c5fa2adf4"
+    },
+    {
+      "file": "14-corrupt.xlsx",
+      "bytes": 60,
+      "sha256": "81d1cbff6c414dc022acc82a81379def8f9c0766a9d38c656d63144a59074bf9"
+    },
+    {
+      "file": "15-over20-issues.csv",
+      "bytes": 1640,
+      "sha256": "7071c40c0c54f0d634499a554fafa97f16a762c72620a15cf4b3784f66f479d0"
+    },
+    {
+      "file": "limit-5000.csv",
+      "bytes": 278936,
+      "sha256": "d81c1d592403345ba8a8f189db19f57a6bd36642bb2ea1496b75b0eb5781c5f9"
+    },
+    {
+      "file": "limit-5001.csv",
+      "bytes": 278992,
+      "sha256": "7b01b5a5c32f88add10e207011eb7c54f0df73910f25a625a4f165d3eeeae342"
+    },
+    {
+      "file": "same-name/a/名单.xlsx",
+      "bytes": 3782,
+      "sha256": "c18d92cd16dfd2f82d5e85b7077f8edb9f0a4b13dce3171bc35cf56fa3500c4a"
+    },
+    {
+      "file": "same-name/b/名单.xlsx",
+      "bytes": 3782,
+      "sha256": "db5b31518cc19f14d60194e2889c1562f656adc1eee949a05f00a1bab185be55"
+    }
+  ]
+}

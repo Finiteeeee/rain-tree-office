@@ -1,0 +1,14 @@
+<view class="page">
+ <view class="title">导出 Excel</view><view class="subtitle">选择需要的字段，生成后可直接分享或保存。</view>
+ <view wx:if="{{error}}" class="error stack" role="alert">{{error}}</view>
+ <view wx:if="{{ready}}" class="stack"><ui-card>
+  <view class="section-title">导出内容</view>
+  <picker range="{{options}}" range-key="label" value="{{optionIndex}}" bindchange="changeKind" disabled="{{busy}}" aria-label="导出内容"><view class="field">{{options[optionIndex].label}}</view></picker>
+  <view class="notice">按当前服务端结果导出全部记录，不受页面已加载数量限制。最终名单每位客户一行，多本有效证件在同一格列出。</view>
+  <view class="section-title stack">包含字段</view>
+  <checkbox-group bindchange="changeFields"><label wx:for="{{fields}}" wx:key="key" class="export-field"><checkbox value="{{item.key}}" checked="{{item.checked}}" disabled="{{busy}}" color="#1b1e20" />{{item.label}}</label></checkbox-group>
+  <view class="action"><ui-button label="生成并打开 Excel" loading="{{busy}}" bind:press="generate" /></view>
+  <view wx:if="{{message}}" class="notice" role="status">{{message}}</view>
+  <view class="notice">文件可能包含完整证件号码，请只分享给授权同事。每次导出均记录操作日志。</view>
+ </ui-card></view>
+</view>

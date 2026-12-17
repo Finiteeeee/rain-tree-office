@@ -1,0 +1,65 @@
+<view class="page">
+  <view class="title">团队客户</view>
+  <view class="subtitle">团队共享资料，查看完整证件会记录操作日志。</view>
+  <view wx:if="{{message}}" class="error stack" role="alert">{{message}}</view>
+  <view wx:if="{{detail && savedMessage}}" class="notice" role="status">{{savedMessage}}</view>
+  <view wx:if="{{detail}}" id="customer-detail" class="stack"><ui-card>
+    <view class="section-title">{{detail.name}}</view>
+    <view wx:if="{{detail.mergedInto}}" class="notice">此档案已合并，原资料保留供追溯。</view><view wx:if="{{detail.mergedInto}}" class="action"><ui-button label="打开主档案" bind:press="openMergedMaster" disabled="{{busy}}" /></view>
+    <view wx:if="{{detail.phone}}" class="body-copy">电话：{{detail.phone}}</view>
+    <view wx:if="{{detail.notes}}" class="body-copy">备注：{{detail.notes}}</view>
+    <view wx:for="{{detail.documents}}" wx:key="id" class="document-row">
+      <view class="muted">{{item.regionLabel}} · {{item.typeLabel}} · {{item.status === 'invalid' ? '已作废，不参与查重' : item.isPrimary ? '主要证件' : '其他有效证件'}}</view>
+      <text selectable="{{true}}" class="document-number">{{item.number}}</text>
+      <view wx:if="{{managingDocuments && item.status === 'valid'}}" class="document-actions"><ui-button wx:if="{{!item.isPrimary}}" label="设为主要证件" variant="secondary" data-id="{{item.id}}" data-action="primary" bind:press="documentAction" disabled="{{busy}}" /><ui-button label="作废此证件" variant="secondary" data-id="{{item.id}}" data-action="invalidate" bind:press="documentAction" disabled="{{busy}}" /></view>
+    </view>
+    <view class="action"><ui-button label="{{managingDocuments ? '收起证件管理' : '管理证件'}}" variant="secondary" bind:press="toggleDocumentManagement" disabled="{{busy}}" /></view><view class="action"><ui-button label="编辑客户资料" variant="secondary" bind:press="startEdit" disabled="{{busy}}" /></view>
+    <view wx:if="{{editingProfile}}" class="stack">
+      <view wx:for="{{editFields}}" wx:key="key"><view class="field-label">{{item.label}}</view><textarea wx:if="{{item.multiline}}" class="field notes" value="{{profileDraft[item.key]}}" data-key="{{item.key}}" bindinput="editField" maxlength="{{item.limit}}" disabled="{{busy}}" /><input wx:if="{{!item.multiline}}" class="field" value="{{profileDraft[item.key]}}" data-key="{{item.key}}" bindinput="editField" maxlength="{{item.limit}}" disabled="{{busy}}" /></view>
+      <view class="action"><ui-button label="保存客户修改" bind:press="saveProfile" loading="{{busy}}" /></view><view class="action"><ui-button label="取消编辑" variant="secondary" bind:press="cancelProfile" disabled="{{busy}}" /></view>
+    </view>
+    <view wx:if="{{managingDocuments}}" class="action"><ui-button label="{{showNewDocument ? '取消补充证件' : '补充新证件'}}" variant="secondary" bind:press="toggleNewDocument" disabled="{{busy}}" /></view><view wx:if="{{showNewDocument}}" class="stack"><view class="section-title">补充新证件</view><view class="notice">旧证件保留查重。新证件保存为该类型主要证件，可在上方重新指定。</view><view class="field-label">证件类型</view><picker range="{{documentTypes}}" range-key="name" value="{{newDocType}}" data-key="newDocType" bindchange="changeNewDocument" disabled="{{busy}}"><view class="field">{{documentTypes[newDocType].name}}</view></picker><view class="field-label">签发国家或地区</view><picker range="{{regions}}" range-key="name" value="{{newDocRegion}}" data-key="newDocRegion" bindchange="changeNewDocument" disabled="{{busy}}"><view class="field">{{regions[newDocRegion].name}}</view></picker><view class="field-label">新证件号码</view><input class="field" value="{{newDocNumber}}" data-key="newDocNumber" bindinput="changeNewDocument" maxlength="128" disabled="{{busy}}" /><view class="action"><ui-button label="保存新证件" bind:press="addDocument" loading="{{busy}}" /></view></view>
+    <view class="stack"><ui-button label="查看参团历史与次数" variant="secondary" bind:press="loadHistory" disabled="{{busy}}" /></view>
+    <view wx:if="{{participation}}" class="stack"><view class="body-copy">有效参团 {{participation.tripCount}} 次（移除记录不计）</view><view wx:if="{{!participation.total}}" class="notice">尚未关联真实团期，不按上传次数计算。</view><view wx:for="{{historyVisible}}" wx:key="tripId" class="document-row"><view class="body-copy">{{item.tripName}} · {{item.departureDate}}</view><view class="muted">{{item.status}}</view></view><view wx:if="{{historyOffset > 0}}" class="action"><ui-button label="上一页历史" variant="secondary" bind:press="previousHistory" disabled="{{busy}}" /></view><view wx:if="{{participation.nextOffset !== null}}" class="action"><ui-button label="下一页历史" variant="secondary" bind:press="moreHistory" disabled="{{busy}}" /></view><view class="action"><ui-button label="导出参团历史" variant="secondary" bind:press="exportHistory" disabled="{{busy}}" /></view></view>
+    <view wx:if="{{!detail.mergedInto}}" class="action"><ui-button label="与另一份档案合并" variant="secondary" bind:press="openMerge" disabled="{{busy}}" /></view>
+    <view class="stack"><ui-button label="收起完整资料" variant="secondary" bind:press="hideDetail" /></view>
+  </ui-card></view>
+  <view class="stack"><ui-card>
+    <view class="section-title">客户档案</view>
+    <view class="action"><ui-button label="导出团队客户资料" variant="secondary" bind:press="exportCustomers" disabled="{{busy}}" /></view>
+    <view class="customer-search">
+      <picker range="{{searchKinds}}" value="{{searchKind}}" bindchange="searchType" disabled="{{busy}}" aria-label="检索方式"><view class="field">{{searchKinds[searchKind]}}</view></picker>
+      <input class="field" value="{{query}}" bindinput="searchInput" bindconfirm="search" confirm-type="search" maxlength="128" placeholder="输入姓名或完整证件号码" disabled="{{busy}}" aria-label="客户检索内容" />
+      <view class="action"><ui-button label="搜索客户" loading="{{busy}}" bind:press="search" /></view>
+      <view wx:if="{{searchActive}}" class="action"><ui-button label="清除搜索" variant="secondary" disabled="{{busy}}" bind:press="clearSearch" /></view>
+    </view>
+    <view wx:if="{{!loaded}}" class="muted">加载后展示团队已保存的客户，不显示示例资料。</view>
+    <view wx:if="{{loaded && customers.length === 0}}" class="muted">{{searchActive ? '本页没有匹配结果；有下一页时可继续搜索。' : '团队还没有客户，可在下方新增第一份档案。'}}</view>
+    <view wx:for="{{customers}}" wx:key="id" class="customer-row">
+      <view class="customer-name">{{item.name}}</view>
+      <ui-button label="查看资料与完整证件" variant="secondary" disabled="{{busy}}" data-id="{{item.id}}" bind:press="viewCustomer" />
+    </view>
+    <view class="stack"><ui-button label="刷新列表" variant="secondary" loading="{{busy}}" bind:press="refresh" /></view>
+    <view wx:if="{{nextOffset !== null}}" class="stack"><ui-button label="加载更多客户" variant="secondary" disabled="{{busy}}" bind:press="more" /></view>
+  </ui-card></view>
+  <view class="stack"><ui-card>
+    <view class="section-title">手动新增客户</view>
+    <view class="muted">姓名与主要证件必填。手动建档支持各国证件，护照可作为主要证件。</view>
+    <label class="field-label" for="customer-name">姓名（必填）</label>
+    <input id="customer-name" class="field" data-field="name" value="{{name}}" bindinput="changeField" maxlength="100" disabled="{{busy}}" />
+    <view class="field-label">证件类型（必填）</view>
+    <picker mode="selector" range="{{documentTypes}}" range-key="name" value="{{documentTypeIndex}}" bindchange="changeDocumentType" disabled="{{busy}}" aria-label="证件类型"><view class="field">{{documentTypes[documentTypeIndex].name}}</view></picker>
+    <view class="field-label">签发国家或地区（必填）</view>
+    <picker mode="selector" range="{{regions}}" range-key="name" value="{{regionIndex}}" bindchange="changeRegion" disabled="{{busy}}" aria-label="签发国家或地区"><view class="field">{{regions[regionIndex].name}}</view></picker>
+    <label class="field-label" for="document-number">主要证件号码（必填）</label>
+    <input id="document-number" class="field" data-field="number" value="{{number}}" bindinput="changeField" maxlength="128" disabled="{{busy}}" />
+    <label class="field-label" for="customer-phone">联系电话（选填）</label>
+    <input id="customer-phone" class="field" data-field="phone" value="{{phone}}" bindinput="changeField" maxlength="40" disabled="{{busy}}" />
+    <label class="field-label" for="customer-notes">客户备注（选填）</label>
+    <textarea id="customer-notes" class="field notes" data-field="notes" value="{{notes}}" bindinput="changeField" maxlength="2000" disabled="{{busy}}" />
+    <view class="stack"><ui-button label="保存客户" loading="{{busy}}" bind:press="save" /></view>
+    <view wx:if="{{formMessage}}" class="error stack" role="alert">{{formMessage}}</view>
+    <view wx:if="{{savedMessage && !detail}}" class="notice" role="status">{{savedMessage}}</view>
+    <view class="notice">同类型、同签发地区的有效证件号码不可重复建档。资料保存成功后才会显示在上方列表。</view>
+  </ui-card></view>
+</view>

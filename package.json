@@ -1,0 +1,40 @@
+{
+  "name": "rain-tree-office",
+  "version": "0.1.0",
+  "private": true,
+  "description": "雨树办公助手 — 微信小程序模块化办公工具箱",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node scripts/build.js",
+    "check": "npm test && npm run build",
+    "start": "node --env-file-if-exists=.env.local server/index.js",
+    "db:migrate": "node --env-file=.env.local scripts/migrate.js",
+    "config:prepare": "node scripts/prepare-local-config.js",
+    "package:api": "node scripts/package-api.js",
+    "deploy:api": "node scripts/deploy-api.js",
+    "preview": "node scripts/preview.js",
+    "test:ui": "node scripts/verify-ui.js",
+    "test:wxml": "node scripts/verify-wxml.js"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.16",
+    "fast-xml-parser": "5.12.1",
+    "playwright": "1.58.2"
+  },
+  "dependencies": {
+    "cos-nodejs-sdk-v5": "3.0.0",
+    "opencc-js": "1.4.2",
+    "pg": "8.23.1",
+    "pinyin-pro": "3.29.5",
+    "tencentcloud-sdk-nodejs-tcb": "4.1.346",
+    "xlsx": "file:vendor/xlsx-0.20.3.tgz"
+  },
+  "overrides": {
+    "tencentcloud-sdk-nodejs-common": {
+      "uuid": "11.1.1"
+    }
+  }
+}

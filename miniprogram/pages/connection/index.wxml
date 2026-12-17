@@ -1,0 +1,45 @@
+<view class="page">
+  <view class="title">连接你的团队</view>
+  <view class="subtitle">客户资料由团队共享，访问权限由服务端验证。</view>
+  <view class="stack"><ui-card>
+    <view class="row between"><view class="section-title">服务连接检测</view><ui-status label="{{checkState === 'reachable' ? '接口可达' : '待验证'}}" tone="{{checkState === 'reachable' ? 'info' : 'neutral'}}" /></view>
+    <view class="muted">只发送一次连接检测请求，不上传名单或证件资料。</view>
+    <view class="stack"><ui-button label="{{checking ? '正在检测连接' : '检测服务连接'}}" loading="{{checking}}" bind:press="checkConnection" /></view>
+    <view wx:if="{{checkMessage}}" class="notice" role="status">{{checkMessage}}</view>
+    <view wx:if="{{checkedAt}}" class="notice">最近检测：{{checkedAt}}</view>
+  </ui-card></view>
+  <view class="stack"><ui-card>
+    <view class="section-title">{{signedIn ? '我的团队' : '微信登录'}}</view>
+    <view wx:if="{{!signedIn}}" class="body-copy">登录后创建团队，共享客户资料。服务端核验微信身份，不获取手机号。</view>
+    <view wx:if="{{!signedIn}}" class="stack"><ui-button label="微信登录" loading="{{busy}}" bind:press="login" /></view>
+    <view wx:if="{{signedIn}}">
+      <view wx:for="{{teams}}" wx:key="id" class="team-row">
+        <view class="section-title team-name">{{item.name}}</view>
+        <ui-status label="{{item.roleLabel}}" tone="neutral" />
+        <view class="stack"><ui-button label="查看团队客户" variant="secondary" data-id="{{item.id}}" bind:press="openCustomers" /></view>
+        <view class="stack"><ui-button label="团队成员与团期" variant="secondary" data-id="{{item.id}}" bind:press="openTeam" /></view>
+      </view>
+      <view wx:if="{{teams.length === 0}}" class="muted">你还没有加入团队，可以创建团队，或在下方粘贴同事的邀请口令加入。</view>
+      <view class="divider" />
+      <label class="field-label" for="team-name">新团队名称</label>
+      <input id="team-name" class="field" value="{{teamName}}" bindinput="changeTeamName" maxlength="60" placeholder="填写团队名称" disabled="{{busy}}" />
+      <view class="stack"><ui-button label="创建团队" loading="{{busy}}" bind:press="createTeam" /></view>
+      <view class="stack"><ui-button label="退出登录" variant="secondary" disabled="{{busy}}" bind:press="logout" /></view>
+    </view>
+    <view wx:if="{{message}}" class="error stack" role="alert">{{message}}</view>
+    <view class="notice">{{signedIn ? '团队列表来自服务端。选择团队后可新增客户和查看已保存档案。' : '连接检测仅验证测试接口。点击微信登录后，由服务端核验身份并读取你的团队。'}}</view>
+  </ui-card></view>
+  <view class="stack"><ui-card>
+    <view class="section-title">使用邀请口令加入</view>
+    <view class="muted">粘贴管理员发送的口令，先查看团队，再确认是否加入。</view>
+    <label class="field-label" for="join-code">邀请口令</label><input id="join-code" class="field" value="{{inviteCode}}" bindinput="changeInviteCode" maxlength="32" disabled="{{busy}}" />
+    <view class="stack"><ui-button label="查看这份邀请" variant="secondary" disabled="{{busy}}" bind:press="openInvite" /></view>
+    <view wx:if="{{inviteMessage}}" class="error stack" role="alert">{{inviteMessage}}</view>
+  </ui-card></view>
+  <view class="stack"><ui-card>
+    <view class="section-title">同一套客户资料</view>
+    <view class="body-copy">有效成员可查看和处理团队客户。管理员管理成员与邀请，团队创建者任免管理员。</view>
+    <view class="divider" />
+    <view class="muted">查看完整证件、修改客户、合并档案与导出名单都需要记录操作日志。</view>
+  </ui-card></view>
+</view>

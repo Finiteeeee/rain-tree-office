@@ -1,0 +1,28 @@
+node_modules/
+dist/
+work/
+.taste-skill/
+.impeccable/review/
+coverage/
+.env
+.env.*
+!.env.example
+project.private.config.json
+project.local.config.json
+*.log
+# Real customer lists and generated exports must never enter source control.
+*.xlsx
+*.xls
+*.csv
+# Explicitly synthetic acceptance fixtures only. Real lists remain ignored.
+!docs/acceptance-handoff/fixtures/**/*.xlsx
+!docs/acceptance-handoff/fixtures/**/*.xls
+!docs/acceptance-handoff/fixtures/**/*.csv
+uploads/
+exports/
+backups/
+# Cloud credentials stay outside tracked source.
+*custom_login*.json
+*.pem
+*.key
+.cloudbase/

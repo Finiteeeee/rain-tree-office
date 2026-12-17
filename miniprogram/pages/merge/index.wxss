@@ -1,0 +1,1 @@
+.field{width:100%;min-height:96rpx;padding:20rpx 24rpx;background:var(--subtle);border:1rpx solid var(--line);border-radius:var(--radius-control);font-size:30rpx;}.search-controls{display:flex;flex-direction:column;gap:20rpx;margin-top:24rpx;}.merge-row{padding:24rpx 0;border-bottom:1rpx solid var(--line);overflow-wrap:anywhere;}.action{margin-top:20rpx;}

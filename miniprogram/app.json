@@ -1,0 +1,18 @@
+{
+  "pages": ["pages/home/index", "tools/roster/pages/upload/index", "pages/connection/index", "pages/customers/index", "pages/team/index", "pages/join/index", "pages/trips/index", "pages/export/index", "pages/audit/index", "pages/merge/index", "pages/files/index"],
+  "window": {
+    "navigationBarTitleText": "雨树办公助手",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f7f7f7"
+  },
+  "usingComponents": {
+    "ui-card": "/components/ui-card/index",
+    "ui-button": "/components/ui-button/index",
+    "ui-status": "/components/ui-status/index",
+    "ui-empty": "/components/ui-empty/index",
+    "ui-icon": "/components/ui-icon/index"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

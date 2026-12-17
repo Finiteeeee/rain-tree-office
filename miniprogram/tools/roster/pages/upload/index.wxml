@@ -1,0 +1,98 @@
+<view class="page">
+  <view class="title">{{report ? '查重结果' : '名单查重'}}</view>
+  <view class="subtitle">{{report ? '直接查看重复人员和出现位置。' : '选齐表格后开始查重，无需先填写团期。'}}</view>
+  <view wx:if="{{teams.length === 1}}" class="team-caption">当前团队 · {{teamNames[teamIndex]}}</view>
+  <picker wx:if="{{teams.length > 1 && !task}}" range="{{teamNames}}" value="{{teamIndex}}" disabled="{{busy}}" bindchange="changeTeam"><view class="field team-caption">{{teamNames[teamIndex]}} · 切换团队</view></picker>
+  <view wx:if="{{!teams.length && !busy}}" class="stack"><ui-card><view class="section-title">先连接你的团队</view><view class="muted">首次使用请创建或加入团队，以后会自动沿用。</view><view class="action"><ui-button label="前往登录或连接团队" bind:press="openConnection" /></view></ui-card></view>
+  <view wx:if="{{error}}" class="stack error" role="alert">{{error}}</view>
+  <view wx:if="{{message}}" class="stack message" role="status">{{message}}</view>
+  <view wx:if="{{!report}}" class="stack"><ui-card>
+    <view class="section-title">{{task ? '继续这批名单' : '上传你的名单'}}</view>
+    <view class="file-help">每份不超过20MB，一批最多20份，所选名单合计最多5000条。可以一次多选，也可以分次添加。</view>
+    <view wx:for="{{files}}" wx:key="path" class="file-row"><ui-icon name="file" /><view class="file-details"><view class="file-name">{{item.name}}</view><view class="muted">{{item.sizeLabel}}</view></view></view>
+    <view class="action"><ui-button label="{{task ? '重选原文件' : files.length ? '继续添加文件' : '选择名单文件'}}" variant="secondary" loading="{{selecting}}" disabled="{{busy || !teamId}}" bind:press="chooseAndCheck" /></view>
+    <view wx:if="{{files.length || task}}" class="notice">已选择 {{files.length}} 份文件。选齐后点击下方按钮，统一上传并查重。</view>
+    <view wx:if="{{files.length || task}}" class="action"><ui-button label="{{task ? '继续上传并查重' : '开始查重'}}" loading="{{busy}}" disabled="{{selecting || !teamId}}" bind:press="startUpload" /></view>
+    <view wx:if="{{busy}}" class="notice" role="status">{{progress || '正在连接团队…'}}</view>
+    <view wx:if="{{!busy}}" class="notice">自动识别客人工作表和证件列。只有识别不清的内容需要你补选。</view>
+  </ui-card></view>
+  <view wx:if="{{report}}" class="stack"><ui-card>
+    <view class="section-title">{{report.summary.duplicateGroups ? '本批找到 ' + report.summary.duplicateGroups + ' 组相同号码' : report.summary.historicalCustomerGroups ? '发现 ' + report.summary.historicalCustomerGroups + ' 位历史客户' : report.summary.historicalGroups ? '匹配到 ' + report.summary.historicalGroups + ' 组历史名单记录' : report.summary.checkedRows ? '本批未发现重复号码' : '还有记录需要核对'}}</view>
+    <view class="body-copy">读取 {{report.summary.totalRows}} 行 · 已按号码核对 {{report.summary.checkedRows}} 行</view>
+    <view class="notice">涉及本批重复 {{report.summary.duplicateRows}} 行；历史记录匹配 {{report.summary.historicalGroups}} 组；尚待核实 {{report.summary.pendingRows}} 行；已保存 {{report.summary.savedRows || 0}} 行；可自动保存 {{report.summary.archivableRows}} 行。各项可能重叠，行数不等于客户人数。</view>
+    <view wx:if="{{report.mappingIssues.length}}" class="mapping-alert">{{report.mappingIssues.length}} 张工作表未识别到证件列，其余可识别部分已完成。请在下方补选对应列。</view>
+    <view wx:if="{{!report.summary.totalRows}}" class="mapping-alert">尚未识别到客人记录，请展开工作表设置，选择要检查的表和姓名、证件列。</view>
+    <view class="notice">查重结果已保存。点击完成处理后，同一证件只保存一位客户；下次上传会提示历史客户。</view>
+    <view wx:if="{{settingsDirty}}" class="notice">字段或工作表已调整，尚未重新查重。请在下方按调整重新查重后保存。</view>
+    <view class="action"><ui-button label="完成处理并保存客户" loading="{{busy}}" disabled="{{settingsDirty || !report.summary.archivableRows}}" bind:press="saveCustomers" /></view><view wx:if="{{report.saveState && report.saveState.customers}}" class="notice">本次已保存或匹配 {{report.saveState.customers}} 位客户。重复点击不会重复建档。</view><view class="action"><ui-button label="再查一批名单" disabled="{{busy}}" bind:press="newCheck" /></view>
+  </ui-card></view>
+  <view wx:if="{{report}}" class="stack"><ui-card><view class="section-title">交付这批名单</view><view class="action"><ui-button label="导出报告 / 重复 / 待处理记录" variant="secondary" disabled="{{busy || settingsDirty}}" bind:press="exportReport" /></view><view class="action"><ui-button label="加入团期并交付名单" variant="secondary" disabled="{{busy || settingsDirty || !report.summary.savedRows}}" bind:press="deliverTrip" /></view><view class="notice">查重和保存客户无需填写团期。需要最终团期名单时再选择，未入库记录不会混入最终名单。</view></ui-card></view>
+  <view wx:if="{{report && report.summary.originalReviewRows}}" class="stack"><ui-card><view class="section-title">异常集中审核</view><view class="notice">原有异常 {{report.summary.originalReviewRows}} 行，尚待核实 {{report.summary.pendingRows}} 行。审核列表保留已处理项，加载下一页不会漏人；已入库项不能重复提交。</view><view class="action"><ui-button label="查看全部异常" variant="secondary" disabled="{{busy}}" data-kind="pending" bind:press="filterResults" /></view></ui-card></view>
+  <view wx:if="{{report}}" class="stack">
+    <view class="filters">
+      <button class="filter {{resultKind === 'duplicates' ? 'filter-active' : ''}}" disabled="{{busy}}" data-kind="duplicates" bindtap="filterResults">本批重复</button>
+      <button class="filter {{resultKind === 'history' ? 'filter-active' : ''}}" disabled="{{busy}}" data-kind="history" bindtap="filterResults">历史匹配</button>
+      <button class="filter {{resultKind === 'pending' ? 'filter-active' : ''}}" disabled="{{busy}}" data-kind="pending" bindtap="filterResults">异常审核</button>
+      <button class="filter {{resultKind === 'new' ? 'filter-active' : ''}}" disabled="{{busy}}" data-kind="new" bindtap="filterResults">未重复</button>
+    </view>
+    <view wx:if="{{!resultGroups.length}}" class="stack"><ui-card><view class="section-title">{{resultKind === 'duplicates' ? '本批没有重复项' : '当前筛选下没有记录'}}</view><view class="muted">{{report.summary.pendingRows || report.mappingIssues.length ? '还有待核实或未识别内容，请结合其他筛选查看。' : '可切换筛选查看历史匹配或未重复记录。'}}</view></ui-card></view>
+    <view wx:for="{{resultGroups}}" wx:key="id" class="stack"><ui-card>
+      <view class="row between"><view class="section-title result-name">{{item.name}}</view><ui-status label="{{item.saved ? '已入库' : item.nameCandidate || !item.verified ? '需核实' : item.label}}" tone="{{item.saved ? 'success' : item.nameCandidate || !item.verified ? 'warning' : 'info'}}" /></view>
+      <view class="muted">{{item.typeLabel}}</view><view wx:if="{{item.number}}" class="document-number">{{item.number}}</view>
+      <view wx:if="{{item.savedCustomerId}}" class="action"><ui-button label="查看已保存客户档案" variant="secondary" disabled="{{busy}}" data-id="{{item.savedCustomerId}}" bind:press="openCustomer" /></view>
+      <view wx:for="{{item.warnings}}" wx:for-item="warning" wx:key="*this" class="review-note">{{warning}}</view>
+      <view wx:if="{{item.manualAllowed && item.warnings.length}}" class="notice">你认为不影响使用，可以仍然入库。按本组第一行保存；已有客户保留原值，异常原因和原表资料会记录下来。</view>
+      <view wx:if="{{item.manualAllowed && item.warnings.length}}" class="action"><ui-button label="{{item.saved ? '已入库' : '仍然入库'}}" disabled="{{busy || settingsDirty || item.saved}}" data-id="{{item.id}}" bind:press="manualSave" /></view>
+      <view wx:if="{{item.manualAllowed && item.warnings.length && !item.saved}}" class="action"><ui-button label="核对并选择资料" variant="secondary" disabled="{{busy || settingsDirty}}" data-id="{{item.id}}" bind:press="openReview" /></view>
+      <view wx:if="{{review && review.groupId === item.id}}" id="review-panel">
+        <view class="section-title">选择要保存的资料</view><view class="notice">只有异常客户需要审核；暂存不会修改客户档案，多份来源不自动设置优先级。</view>
+        <view wx:if="{{review.identityUncertain}}" class="review-note">
+          <view>这个客人没有可靠证件，无法确定是不是以前的客人。姓名或电话相同只能作线索，不能自动合并。</view>
+          <view>请选择关联已有客户或独立新建；暂时无法确认时，可以先暂存。</view>
+          <picker range="{{review.identityOptions}}" value="{{review.identityIndex}}" disabled="{{busy}}" bindchange="changeIdentity"><view class="field">{{review.identityOptions[review.identityIndex]}}</view></picker>
+          <view wx:for="{{review.candidates}}" wx:for-item="candidate" wx:key="id"><view wx:if="{{candidate.id === review.identityTarget}}" class="notice">推荐线索：{{candidate.reason || '资料相似，仍需核实身份'}}。请核对完整资料后决定。</view></view>
+          <view wx:if="{{review.candidateSearchLimited}}">候选只显示部分结果；没有找到时可以暂存，不要勉强关联。</view>
+          <view wx:if="{{review.identityChoice === 'new'}}">你选择独立新建，这个人可能已经有档案；系统不会只凭姓名替你合并。</view>
+        </view>
+        <view wx:for="{{review.fields}}" wx:for-item="field" wx:key="key" class="source-row">
+          <view>{{field.label}}</view><view class="muted">已有：{{field.oldValue || '空白'}}</view>
+          <picker range="{{reviewModes}}" value="{{field.modeIndex}}" disabled="{{busy}}" data-key="{{field.key}}" data-part="mode" bindchange="changeReview"><view class="field">{{reviewModes[field.modeIndex]}}</view></picker>
+          <picker wx:if="{{field.choice.mode === 'new'}}" range="{{field.sourceLabels}}" value="{{field.sourceIndex}}" disabled="{{busy}}" data-key="{{field.key}}" data-part="source" bindchange="changeReview"><view class="field">{{field.sourceLabels[field.sourceIndex]}}</view></picker>
+          <input wx:if="{{field.choice.mode === 'input'}}" class="field" maxlength="{{field.limit}}" value="{{field.input}}" disabled="{{busy}}" data-key="{{field.key}}" data-part="input" bindinput="changeReview" placeholder="填写确认后的内容" />
+        </view>
+        <view class="action"><ui-button label="按选择保存客户" loading="{{busy}}" disabled="{{review.identityUncertain && review.identityChoice === 'pending'}}" bind:press="saveReview" /></view>
+        <view class="action"><ui-button label="暂存，稍后继续" variant="secondary" disabled="{{busy}}" data-draft="true" bind:press="saveReview" /></view>
+        <view class="action"><ui-button label="收起审核" variant="secondary" disabled="{{busy}}" bind:press="closeReview" /></view>
+      </view>
+      <view wx:for="{{item.sources}}" wx:for-item="source" wx:key="id" class="source-row"><view>{{source.name || '未填写姓名'}}</view><view class="source-file">{{source.fileName}}</view><view class="muted">{{source.sheetName}} · 第 {{source.rowNumber}} 行</view></view>
+      <view wx:for="{{item.historical}}" wx:for-item="prior" wx:for-index="priorIndex" wx:key="key" class="source-row historical-source">
+        <ui-button wx:if="{{prior.kind === 'customer'}}" label="打开客户档案" variant="secondary" disabled="{{busy}}" data-id="{{prior.customerId}}" bind:press="openCustomer" /><view>{{prior.kind === 'customer' ? '历史客户（已保存）' : '历史上传名单'}} · {{prior.name || '未填写姓名'}}</view><view wx:if="{{prior.kind === 'upload'}}" class="source-file">{{prior.fileName}}</view><view wx:if="{{prior.kind === 'upload'}}" class="muted">{{prior.sheetName}} · 第 {{prior.rowNumber}} 行</view>
+      </view>
+      <view wx:if="{{item.historicalCount > 10}}" class="notice">历史名单共 {{item.historicalCount}} 处，本页展示最近10处。</view>
+      <view class="action"><ui-button label="{{item.moreSources ? '展开全部本批位置' : '查看完整来源'}}" variant="secondary" disabled="{{busy}}" data-id="{{item.id}}" bind:press="openGroup" /></view>
+    </ui-card></view>
+    <view wx:if="{{resultsNext !== null}}" class="action"><ui-button label="加载更多结果" variant="secondary" loading="{{busy}}" bind:press="moreResults" /></view>
+  </view>
+  <view wx:if="{{detailGroup}}" id="source-detail" class="stack"><ui-card>
+    <view class="section-title">{{detailGroup.name}} · 本批完整位置</view><view class="muted">{{detailGroup.number}} · 共 {{detailGroup.sourceCount}} 行</view>
+    <view wx:for="{{detailGroup.sources}}" wx:key="id" class="source-row"><view>{{item.name || '未填写姓名'}}</view><view class="document-number">{{item.number}}</view><view class="source-file">{{item.fileName}}</view><view class="muted">{{item.sheetName}} · 第 {{item.rowNumber}} 行</view></view>
+    <view wx:if="{{!detailGroup.nameCandidate}}" class="action"><ui-button label="按姓名辅助查找已有档案" variant="secondary" disabled="{{busy || settingsDirty}}" bind:press="identityHints" /></view>
+    <view wx:if="{{detailGroup.suggestions}}" class="stack"><view class="section-title">可能关联的已有档案</view><view class="notice">证件不同，仅凭姓名不能确定是同一人。这些线索不计入历史重复数，也不会阻止本批自动保存。确认身份后才可合并。</view><view wx:if="{{!detailGroup.suggestions.candidates.length}}" class="muted">本次检查范围暂未找到相似档案。</view><view wx:for="{{detailGroup.suggestions.candidates}}" wx:for-item="candidate" wx:key="id" class="source-row"><view class="body-copy">{{candidate.name}}</view><view class="muted">{{candidate.reason}}</view><view class="muted">电话：{{candidate.phone || '未填写'}} · 生日：{{candidate.birthDate || '未填写'}}</view><view class="action"><ui-button label="核对候选档案" variant="secondary" data-id="{{candidate.id}}" bind:press="viewSuggested" disabled="{{busy}}" /></view><view wx:if="{{detailGroup.savedCustomerId && detailGroup.savedCustomerId !== candidate.id}}" class="action"><ui-button label="进入合并核对" variant="secondary" data-id="{{candidate.id}}" bind:press="mergeSuggested" disabled="{{busy}}" /></view></view><view wx:if="{{!detailGroup.savedCustomerId}}" class="notice">正常保存本批客户后，可从这里核对两份档案，再决定是否合并；也可以保留为不同客人。</view><view wx:if="{{detailGroup.suggestions.candidateSearchLimited}}" class="notice">仅显示目前找到的最多20位候选，不代表没有其他相似档案。</view><view wx:if="{{detailGroup.suggestions.searchLimitReached}}" class="notice">已达到本次5000份档案检查上限，可到客户库继续检索，不能据此断言没有历史客人。</view><view wx:if="{{detailGroup.suggestions.nextOffset !== null}}" class="action"><ui-button label="继续检查更多已有档案" variant="secondary" data-more="true" bind:press="identityHints" disabled="{{busy}}" /></view></view>
+    <view wx:if="{{detailGroup.moreSources !== null}}" class="action"><ui-button label="继续显示位置" variant="secondary" disabled="{{busy}}" bind:press="moreGroupSources" /></view><view class="action"><ui-button label="收起明细" variant="secondary" bind:press="closeGroup" /></view>
+  </ui-card></view>
+  <view wx:if="{{report || sheets.length}}" class="stack"><ui-button label="{{showSettings ? '收起工作表设置' : '调整工作表 / 字段'}}" variant="secondary" disabled="{{busy}}" bind:press="toggleSettings" /></view>
+  <view wx:if="{{showSettings}}" class="stack"><ui-card>
+    <view class="section-title">只调整识别不准的地方</view>
+    <view wx:for="{{sheets}}" wx:key="key" class="sheet-row"><button class="sheet-choice" disabled="{{busy}}" data-index="{{index}}" bindtap="toggleSheet">{{item.selected ? '已选' : '未选'}}</button><button class="sheet-name" data-index="{{index}}" bindtap="selectSheet"><view>{{item.name}}</view><view class="muted">{{item.fileName}}</view><view wx:if="{{activeIndex === index}}" class="current-label">当前调整的工作表</view></button></view>
+    <view wx:if="{{activeSheet}}">
+      <view class="field-label">{{activeSheet.name}}</view>
+      <view wx:for="{{activeSheet.mappingFields}}" wx:key="key"><view wx:if="{{item.key === 'name' || item.key === 'documentNumber'}}"><view class="field-label">{{item.label}}</view><picker range="{{item.options}}" value="{{item.value}}" disabled="{{busy}}" data-field="{{item.key}}" bindchange="mappingChange"><view class="field">{{item.selection}}</view></picker></view></view>
+      <view class="action"><ui-button label="{{showTypes ? '收起证件类型设置' : '调整证件类型与地区'}}" variant="secondary" bind:press="toggleTypes" /></view>
+      <view wx:if="{{showTypes}}"><view class="field-label">默认证件类型</view><picker range="{{kindNames}}" value="{{activeSheet.kindIndex}}" disabled="{{busy}}" data-field="kind" bindchange="defaultTypeChange"><view class="field">{{kindNames[activeSheet.kindIndex]}}</view></picker><view class="field-label">签发国家/地区</view><picker range="{{regionNames}}" value="{{activeSheet.regionIndex}}" disabled="{{busy}}" data-field="region" bindchange="defaultTypeChange"><view class="field">{{regionNames[activeSheet.regionIndex]}}</view></picker><view class="notice">默认按台湾地区身份证核对；异常号码仍会展示同号线索。明确填写的证件类型和地区会优先采用。</view></view>
+    </view>
+    <view class="action"><ui-button label="按调整重新查重" loading="{{busy}}" bind:press="rerunCheck" /></view>
+  </ui-card></view>
+  <view wx:if="{{report}}" class="stack"><ui-button label="刷新已保存结果" variant="secondary" disabled="{{busy}}" bind:press="refreshResults" /></view>
+  <view wx:if="{{teamId}}" class="stack"><ui-button label="{{showHistory ? '收起最近查重' : '最近查重'}}" variant="secondary" disabled="{{busy}}" bind:press="toggleHistory" /></view>
+  <view wx:if="{{showHistory}}" class="stack"><ui-card><view class="section-title">团队最近查重</view><view wx:if="{{!history.length}}" class="muted">还没有保存的名单。</view><view wx:for="{{history}}" wx:key="id" class="task-row"><view class="source-file">{{item.fileLabel || '上传任务'}}</view><view class="muted">{{item.label}} · {{item.uploader || '团队成员'}}</view><view>{{item.statusLabel}}</view><view wx:if="{{item.remainingRows !== null && item.remainingRows !== undefined}}" class="notice">共{{item.totalRows}}行，已保存{{item.savedRows}}行，剩余{{item.remainingRows}}行</view><view wx:if="{{item.tripLabel}}" class="muted">{{item.tripLabel}}</view><ui-button label="{{item.remainingRows ? '继续处理' : '打开查重记录'}}" variant="secondary" disabled="{{busy}}" data-id="{{item.id}}" data-kind="{{item.reviewRows ? 'pending' : 'auto'}}" bind:press="openTask" /></view><ui-button wx:if="{{nextOffset !== null}}" label="加载更多记录" variant="secondary" disabled="{{busy}}" bind:press="moreHistory" /></ui-card></view>
+</view>

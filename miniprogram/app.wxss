@@ -1,0 +1,15 @@
+@import './styles/tokens.wxss';
+page { background: var(--canvas); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 30rpx; line-height: 1.6; }
+view, button, input { box-sizing: border-box; }
+.page { padding: 40rpx 32rpx calc(48rpx + env(safe-area-inset-bottom)); }
+.title { font-size: 44rpx; font-weight: 650; line-height: 1.3; margin: 0 0 16rpx; }
+.section-title { font-size: 34rpx; font-weight: 600; margin: 0 0 12rpx; }
+.subtitle { color: var(--muted); font-size: 28rpx; }
+.muted { color: var(--muted); font-size: 26rpx; }
+.stack { margin-top: 32rpx; }
+.row { display: flex; align-items: center; gap: 16rpx; }
+.between { justify-content: space-between; }
+.body-copy { font-size: 28rpx; line-height: 1.75; }
+.divider { height: 1rpx; background: var(--line); margin: 32rpx 0; }
+.notice { color: var(--muted); font-size: 26rpx; margin-top: 24rpx; line-height: 1.7; }
+.error { padding: 24rpx; background: var(--danger-bg); color: var(--danger); border-radius: var(--radius-control); font-size: 28rpx; overflow-wrap: anywhere; }

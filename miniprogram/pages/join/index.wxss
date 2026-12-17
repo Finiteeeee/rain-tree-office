@@ -1,0 +1,2 @@
+.field-label { display: block; font-size: 28rpx; margin: 28rpx 0 12rpx; }
+.field { width: 100%; min-height: 96rpx; padding: 20rpx 24rpx; background: var(--subtle); border: 1rpx solid var(--line); border-radius: var(--radius-control); font-size: 30rpx; color: var(--ink); }

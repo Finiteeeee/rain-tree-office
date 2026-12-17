@@ -1,0 +1,30 @@
+{
+  "syntheticOnly": true,
+  "notice": "全部由规则构造，不来自真实客户。格式通过校验的号码也不表示真实证件，禁止向业务云端导入。电话使用000前缀测试值。",
+  "actors": [
+    {"actor":"creator","role":"creator","code":"acceptance-creator","name":"验收创建者"},
+    {"actor":"admin","role":"admin","code":"acceptance-admin","name":"验收管理员"},
+    {"actor":"member","role":"member","code":"acceptance-member","name":"验收普通成员"},
+    {"actor":"outsider","role":"external","code":"acceptance-outsider","name":"验收外部成员"}
+  ],
+  "seedCustomers": [
+    {"name":"验收历史客人","phone":"000-0200","birthDate":"1970-01-01","notes":"虚构验收资料","documents":[{"typeCode":"national_id:TW","number":"A223456781","isPrimary":true},{"typeCode":"national_id:TW","number":"Z100000002","isPrimary":false},{"typeCode":"passport:TW","number":"TEST-PASSPORT-01","isPrimary":true}]}
+  ],
+  "trips":[{"name":"验收高雄团（虚构）","departureDate":"2026-12-01"},{"name":"验收台北团（虚构）","departureDate":"2026-12-02"}],
+  "workbooks": [
+    {"file":"01-round1-a.xlsx","sheets":[{"name":"客人名单","rows":[["姓名","身份證字號","联系电话","出生日期"],["验收张三","A123456789","000-0100","1980.06.18"],["验收新客甲","I100000003","",""]]}]},
+    {"file":"02-round1-b.xlsx","sheets":[{"name":"第二份名单","rows":[["姓名","身份证号码","联系电话","生日"],["验收张三","a1234-56789","000-0100","1980/6/18"],["验收新客乙","O100000004","",""]]}]},
+    {"file":"05-multi-sheet.xlsx","sheets":[{"name":"简体名单","rows":[["姓名","身份证号码"],["验收张三","A123456789"]]},{"name":"English headers","rows":[["name","documentnumber"],["验收张三","a1234-56789"],["验收历史客人","A223456781"]]},{"name":"说明非名单","rows":[["说明"],["这是虚构验收样本，不上传生产环境"]]}]},
+    {"file":"06-manual-mapping.xlsx","sheets":[{"name":"需人工选列","rows":[["旅客称呼","识别码"],["验收映射客人","A123456789"]]}]},
+    {"file":"07-conflicts.xlsx","sheets":[{"name":"资料冲突","rows":[["姓名","证件号码","证件类型","联系电话","出生日期"],["验收张三","A123456789","national_id:TW","000-X","1980.06.18"],["验收张三","A123456789","national_id:TW","000-Y","1980.06.18"],["验收历史客人","A223456781","national_id:TW","000-DIFF","1970-01-01"],["验收可正常保存","TEST-NEW-GB","national_id:GB","",""]]}]},
+    {"file":"09-unsafe-cells.xlsx","sheets":[{"name":"数字与公式","rows":[["姓名","证件号码","证件类型","联系电话"],["验收数字号码",123456789,"national_id:TW",""],["验收公式号码","","national_id:TW",""],["验收资料公式","TEST-FORMULA","national_id:GB",""]],"formulas":{"B3":"=\"A123456789\"","D4":"=1/0"}}]},
+    {"file":"10-old-documents.xlsx","sheets":[{"name":"历史旧证件","rows":[["姓名","证件号码","证件类型"],["验收历史客人","Z100000002","national_id:TW"],["验收历史客人","TEST-PASSPORT-01","passport:TW"]]}]}
+  ],
+  "csv": [
+    {"file":"03-round2-a.csv","rows":[["姓名","身份证号码","联系电话","出生日期"],["验收张三","A123456789","000-0100","1980-06-18"]]},
+    {"file":"04-round2-b.csv","rows":[["姓名","身份证号码"],["验收新客甲","I100000003"]]},
+    {"file":"08-exceptions.csv","rows":[["姓名","证件号码","证件类型","出生日期"],["验收非台湾格式","123456789","national_id:TW",""],["验收检查码错误","A123456788","national_id:TW",""],["验收没有号码","","national_id:TW",""],["验收只有护照","TEST-PASSPORT-NEW","passport:TW",""],["验收无效生日","TEST-DATE","national_id:GB","1980.02.30"],["验收未知类型","TEST-UNKNOWN","UNKNOWN-TYPE",""]]},
+    {"file":"11-names-and-types.csv","rows":[["姓名","证件号码","证件类型"],["验收同名","TEST-A","national_id:GB"],["验收同名","TEST-B","national_id:GB"],["验收同号身份证","SAME-NUMBER","national_id:GB"],["验收同号护照","SAME-NUMBER","passport:GB"]]},
+    {"file":"12-footer-repeat-header.csv","rows":[["姓名","身份证号码"],["验收张三","A123456789"],["姓名","身份证号码"],["验收新客甲","I100000003"],["合计2人",""],["",""]]}
+  ]
+}

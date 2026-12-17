@@ -1,0 +1,20 @@
+{
+  "envId": "example-cloud-env",
+  "functionRoot": "cloudfunctions",
+  "functions": [
+    {
+      "name": "rain-tree-connectivity-probe",
+      "type": "HTTP",
+      "runtime": "Nodejs20.19",
+      "handler": "index.main",
+      "memorySize": 128,
+      "timeout": 5,
+      "installDependency": false,
+      "public": true,
+      "gatewayPath": "/rain-tree-probe",
+      "envVariables": {
+        "RAIN_TREE_ENV_ID": "example-cloud-env"
+      }
+    }
+  ]
+}

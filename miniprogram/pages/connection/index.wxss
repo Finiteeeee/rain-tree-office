@@ -1,0 +1,5 @@
+.heading { margin-top: 24rpx; }
+.team-row { padding: 24rpx 0; }
+.team-name { overflow-wrap: anywhere; }
+.field-label { display: block; font-size: 28rpx; margin-bottom: 12rpx; }
+.field { width: 100%; min-height: 96rpx; padding: 20rpx 24rpx; background: var(--subtle); border: 1rpx solid var(--line); border-radius: var(--radius-control); font-size: 30rpx; }

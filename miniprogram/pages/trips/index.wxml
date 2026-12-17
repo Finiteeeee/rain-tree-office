@@ -1,0 +1,36 @@
+<view class="page">
+  <view class="title">团期管理</view><view class="subtitle">用团期名称和出发日期识别同一团期。</view>
+  <view wx:if="{{message}}" class="{{messageError ? 'error stack' : 'notice'}}" role="{{messageError ? 'alert' : 'status'}}">{{message}}</view>
+  <view wx:if="{{taskId}}" class="notice">选择团期并点击“查看名单 / 选用此团期”，再确认追加。若没有合适团期，可在下方新建。</view>
+  <view wx:if="{{deliverySheets.length > 1}}" class="stack"><ui-card><view class="section-title">哪些工作表属于这个团期</view><view class="notice">默认全选。多个文件分属不同团期时，只勾选对应工作表；不会影响原查重结果。</view><checkbox-group bindchange="selectDeliverySheets"><label wx:for="{{deliverySheets}}" wx:key="key" class="sheet-choice"><checkbox value="{{item.key}}" checked="{{item.checked}}" disabled="{{busy}}" color="#1b1e20" />{{item.label}}</label></checkbox-group></ui-card></view>
+  <view wx:if="{{roster}}" id="final-roster" class="stack"><ui-card>
+    <view class="section-title">{{roster.trip.name}} · 最终名单</view><view class="muted">{{roster.trip.departureDate}} · 当前 {{roster.total}} 位客户</view>
+    <view wx:if="{{taskId}}" class="action"><ui-button label="追加这批已入库客户" disabled="{{busy}}" data-strategy="append" bind:press="linkRoster" /></view>
+    <view wx:if="{{taskId}}" class="action"><ui-button label="用这批完整更新名单" variant="secondary" disabled="{{busy}}" data-strategy="replace" bind:press="linkRoster" /></view>
+    <view wx:for="{{visibleCustomers}}" wx:key="id" class="trip-row"><view class="trip-name">{{item.name}}</view><view class="muted">有效参团 {{item.tripCount}} 次</view><view class="action"><ui-button label="查看客户及参团历史" variant="secondary" data-id="{{item.id}}" bind:press="openCustomer" disabled="{{busy}}" /></view></view>
+    <view wx:if="{{!roster.total}}" class="notice">还没有已确认的团期客户。</view>
+    <view class="notice">每页最多50位；导出始终包含全部客户。</view>
+    <view wx:if="{{rosterOffset > 0}}" class="action"><ui-button label="上一页名单" variant="secondary" bind:press="previousRoster" disabled="{{busy}}" /></view>
+    <view wx:if="{{roster.nextOffset !== null}}" class="action"><ui-button label="下一页名单" variant="secondary" bind:press="moreRoster" disabled="{{busy}}" /></view>
+    <view class="action"><ui-button label="导出最终团期名单" variant="secondary" bind:press="openExport" disabled="{{busy}}" /></view>
+  </ui-card></view>
+  <view class="stack"><ui-card>
+    <view class="section-title">团队团期</view>
+    <view wx:if="{{!loaded}}" class="muted">加载后展示团队已保存的团期。</view>
+    <view wx:if="{{loaded && trips.length === 0}}" class="muted">还没有团期，可在下方创建。</view>
+    <view wx:for="{{trips}}" wx:key="id" class="trip-row"><view class="trip-name">{{item.name}}</view><view class="muted">出发日期：{{item.departureDate}}</view><view class="action"><ui-button label="{{taskId ? '查看名单 / 选用此团期' : '查看最终名单'}}" variant="secondary" data-id="{{item.id}}" bind:press="viewRoster" disabled="{{busy}}" /></view><view class="action"><ui-button label="修改这份团期" variant="secondary" data-id="{{item.id}}" bind:press="edit" disabled="{{busy}}" /></view></view>
+    <view class="stack"><ui-button label="刷新团期列表" variant="secondary" loading="{{busy}}" bind:press="refresh" /></view>
+    <view wx:if="{{nextOffset !== null}}" class="action"><ui-button label="加载更多团期" variant="secondary" bind:press="more" disabled="{{busy}}" /></view>
+  </ui-card></view>
+  <view class="stack" id="trip-form"><ui-card>
+    <view class="section-title">{{editingId ? '修改团期' : '新建团期'}}</view>
+    <view wx:if="{{tripSuggestionMessage}}" class="notice">{{tripSuggestionMessage}}</view>
+    <label class="field-label" for="trip-name">团期名称（必填）</label><input id="trip-name" class="field" value="{{name}}" bindinput="changeName" maxlength="160" disabled="{{busy}}" />
+    <view class="field-label">出发日期（必填）</view><picker mode="date" value="{{departureDate}}" bindchange="changeDate" disabled="{{busy}}" aria-label="出发日期"><view class="field">{{departureDate || '请选择出发日期'}}</view></picker>
+    <view class="stack"><ui-button label="{{editingId ? '保存团期修改' : taskId ? '确认团期并查看名单' : '创建团期'}}" loading="{{busy}}" disabled="{{hasConflict}}" bind:press="save" /></view>
+    <view wx:if="{{formMessage}}" class="{{formError ? 'error stack' : 'notice'}}" role="{{formError ? 'alert' : 'status'}}">{{formMessage}}</view>
+    <view wx:if="{{hasConflict}}" class="action"><ui-button label="重新载入最新团期" variant="secondary" loading="{{busy}}" bind:press="reloadEditing" /></view>
+    <view wx:if="{{editingId}}" class="action"><ui-button label="取消修改" variant="secondary" bind:press="cancelEdit" disabled="{{busy}}" /></view>
+    <view class="notice">同一团队内，标准化名称和出发日期相同的团期只保留一份。团期名单同一客户只计一次，移除客人保留历史。</view>
+  </ui-card></view>
+</view>

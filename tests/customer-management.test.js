@@ -1,0 +1,24 @@
+const test=require('node:test'),assert=require('node:assert/strict');const {createRemediationEnvironment}=require('../docs/acceptance-report/development-fixes/scripts/environment.cjs');
+test('资料编辑、多本新旧证件、主要证件、作废查重、权限与日志真实SQL回归',async t=>{
+ const env=await createRemediationEnvironment('remediation-stage-6');t.after(()=>env.close());const {api,teamId:team,sessions}=env,token=sessions.creator.token;
+ const customer=(await api.listCustomers(token,team)).customers[0];let detail=await api.getCustomer(token,team,customer.id);
+ const changes={name:detail.name,phone:'000-EDIT',notes:'修改测试',expectedVersion:detail.version};
+ const writes=await Promise.allSettled([api.updateCustomer(token,team,detail.id,changes),api.updateCustomer(token,team,detail.id,changes)]);assert.equal(writes.filter(v=>v.status==='fulfilled').length,1);assert.equal(writes.find(v=>v.status==='rejected').reason.code,'VERSION_CONFLICT');
+ detail=await api.getCustomer(token,team,detail.id);assert.equal(detail.phone,'000-EDIT');
+ await api.manageDocument(token,team,detail.id,{action:'add',typeCode:'passport:TW',number:'NEW-DOC-2026',isPrimary:true,expectedVersion:detail.version});
+ detail=await api.getCustomer(token,team,detail.id);const added=detail.documents.find(d=>d.number==='NEWDOC2026');assert.ok(added.isPrimary);assert.ok(detail.documents.some(d=>d.number==='TESTPASSPORT01'&&d.status==='valid'&&!d.isPrimary));
+ assert.equal((await api.searchCustomers(token,team,{kind:'document',query:'TEST-PASSPORT-01'})).customers.length,1);
+ await api.manageDocument(token,team,detail.id,{action:'invalidate',documentId:added.id,expectedVersion:detail.version});
+ detail=await api.getCustomer(token,team,detail.id);assert.equal(detail.documents.find(d=>d.id===added.id).status,'invalid');assert.equal((await api.searchCustomers(token,team,{kind:'document',query:'NEW-DOC-2026'})).customers.length,0);
+ const old=detail.documents.find(d=>d.number==='TESTPASSPORT01');await api.manageDocument(token,team,detail.id,{action:'primary',documentId:old.id,expectedVersion:detail.version});
+ await assert.rejects(api.updateCustomer(sessions.outsider.token,team,detail.id,{...changes,expectedVersion:detail.version}),{code:'TEAM_ACCESS_DENIED'});
+ await assert.rejects(api.listAudit(sessions.outsider.token,team),{code:'TEAM_ACCESS_DENIED'});
+ const logs=await api.listAudit(token,team);assert.ok(logs.events.some(e=>e.action==='customer:profile'&&e.detail.after.phone==='000-EDIT'));assert.ok(logs.events.some(e=>e.action==='customer:invalidate'));
+ for(let i=0;i<51;i++)await api.getCustomer(token,team,detail.id);
+ const expected=(await env.db.query('SELECT count(*)n FROM rain_tree.audit_events WHERE team_id=$1',[team])).rows[0].n;const seen=new Set();let page=await api.listAudit(token,team);const anchor=page.snapshotTime;
+ for(;;){for(const e of page.events){assert.ok(!seen.has(e.id));seen.add(e.id);}if(page.nextOffset===null)break;page=await api.listAudit(token,team,page.nextOffset,anchor);}assert.equal(seen.size,expected,'翻页时查看日志自身审计不导致重复或遗漏');
+ const current=await api.getCustomer(token,team,detail.id);
+ await env.db.exec("CREATE FUNCTION rain_tree.management_audit_fail()RETURNS trigger LANGUAGE plpgsql AS $$BEGIN RAISE EXCEPTION 'audit blocked';END$$;CREATE TRIGGER management_audit_fail BEFORE INSERT ON rain_tree.audit_events FOR EACH STATEMENT EXECUTE FUNCTION rain_tree.management_audit_fail()");
+ await assert.rejects(api.updateCustomer(token,team,detail.id,{...changes,phone:'SHOULD-NOT-SAVE',expectedVersion:current.version}),/audit blocked/);
+ assert.equal((await env.db.query('SELECT version FROM rain_tree.customers WHERE id=$1',[detail.id])).rows[0].version,current.version);
+});
